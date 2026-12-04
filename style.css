@@ -1,0 +1,60 @@
+:root {
+  --bg: #f5f6f8; --card: #fff; --text: #1b2230; --muted: #5b6577;
+  --accent: #1a6fd1; --avail: #e7edf5; --avail-b: #9fb1c9;
+  --sel: #1a8a4a; --booked: #8a8f99; --err: #b3261e;
+}
+* { box-sizing: border-box; }
+body { margin: 0; font-family: system-ui, Arial, sans-serif; background: var(--bg); color: var(--text); padding-bottom: 90px; }
+.skip { position: absolute; left: -999px; } .skip:focus { left: 8px; top: 8px; background: #fff; padding: 8px; z-index: 10; }
+header { padding: 16px; text-align: center; }
+h1 { margin: 0; font-size: 1.4rem; } h2 { font-size: 1.05rem; margin: 0 0 8px; }
+.sub { margin: 4px 0 0; color: var(--muted); }
+main { max-width: 760px; margin: 0 auto; padding: 0 12px; }
+
+.controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; background: var(--card); padding: 12px; border-radius: 10px; }
+.controls input { width: 70px; min-height: 44px; font-size: 1rem; padding: 6px; }
+button { min-height: 44px; padding: 0 14px; font-size: 1rem; border: 1px solid #b6bfcc; background: #fff; border-radius: 8px; cursor: pointer; }
+button.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+button:disabled { opacity: .5; cursor: not-allowed; }
+button.link { border: none; background: none; color: var(--accent); text-decoration: underline; min-height: 44px; }
+:focus-visible { outline: 3px solid #ff9f1c; outline-offset: 2px; }
+
+.msg { min-height: 1.4em; margin: 10px 2px 4px; } .msg.error { color: var(--err); font-weight: 600; }
+.why { background: #eaf4ff; border-left: 4px solid var(--accent); padding: 8px 12px; border-radius: 6px; margin-bottom: 8px; }
+.why ul { margin: 4px 0 0; padding-left: 18px; }
+
+.screen { margin: 14px auto 10px; width: 80%; text-align: center; background: #cfd6e2; color: #44506a; border-radius: 0 0 50% 50% / 0 0 20px 20px; padding: 6px; letter-spacing: 4px; font-size: .8rem; }
+.gridwrap { overflow-x: auto; padding: 6px 0 10px; }
+.grid { display: inline-block; min-width: 100%; text-align: center; }
+.row { display: flex; justify-content: center; align-items: center; gap: 4px; margin-bottom: 4px; white-space: nowrap; }
+.rowlabel { width: 20px; font-weight: 700; color: var(--muted); font-size: .85rem; }
+.aisle { width: 18px; }
+
+.seat { width: 44px; height: 44px; min-height: 0; padding: 0; border-radius: 8px 8px 4px 4px; border: 2px solid var(--avail-b); background: var(--avail); font-weight: 700; display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto; }
+.seat.selected { background: var(--sel); border-color: #0f6a37; color: #fff; }
+.seat.booked { background: repeating-linear-gradient(45deg, #b9bec8, #b9bec8 4px, #a5abb7 4px, #a5abb7 8px); border-color: var(--booked); color: #333; cursor: not-allowed; }
+
+.legend { list-style: none; display: flex; gap: 16px; justify-content: center; padding: 0; margin: 4px 0 12px; flex-wrap: wrap; }
+.legend li { display: flex; align-items: center; gap: 6px; font-size: .9rem; }
+.legend .seat { width: 28px; height: 28px; }
+
+.bookings { background: var(--card); padding: 12px; border-radius: 10px; margin-bottom: 16px; }
+.bookings ul { list-style: none; padding: 0; margin: 0; }
+.bookings li { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #eee; padding: 2px 0; }
+.bookings li.empty { color: var(--muted); }
+.receipt { background: #e8f6ee; border-left: 4px solid var(--sel); padding: 8px 12px; border-radius: 6px; font-weight: 600; }
+
+.bar { position: fixed; left: 0; right: 0; bottom: 0; background: #fff; border-top: 1px solid #ccd2dc; padding: 10px 12px; display: flex; gap: 10px; align-items: center; justify-content: space-between; }
+.bar span { font-size: .95rem; flex: 1; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+
+.hint { display: none; text-align: center; color: var(--muted); font-size: .85rem; margin: 0 0 4px; }
+
+@media (max-width: 760px) {
+  .hint { display: block; }
+}
+
+@media (max-width: 600px) {
+  .seat { width: 44px; height: 44px; }
+  .controls label { width: 100%; }
+}

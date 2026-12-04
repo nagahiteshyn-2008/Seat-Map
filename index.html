@@ -1,0 +1,553 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SeatWise - Smart Booking</title>
+
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f4f6fa;color:#172033}
+button{cursor:pointer;font:inherit}
+header{background:white;padding:16px 5%;display:flex;align-items:center;gap:25px;justify-content:space-between;position:sticky;top:0;z-index:5;box-shadow:0 2px 8px #ddd}
+.logo{font-size:25px;font-weight:bold;color:#e83d62}
+nav{display:flex;gap:18px}
+nav button{border:0;background:none;font-weight:bold}
+input{padding:12px;border:1px solid #ddd;border-radius:8px}
+.page{max-width:1150px;margin:auto;padding:25px 18px}
+.hidden{display:none!important}
+.hero{background:linear-gradient(100deg,#172033dd,#17203355),url('https://images.unsplash.com/photo-1489599849927-2ee91?auto=format&fit=crop&w=1400&q=80') center/cover;color:white;padding:55px 35px;border-radius:15px}
+.hero h1{font-size:42px;margin:8px 0}
+.hero p{max-width:500px;line-height:1.6}
+.btn{background:#e83d62;color:white;border:0;padding:12px 19px;border-radius:8px;font-weight:bold}
+.btn:hover{background:#bd2448}
+.btn.light{background:#eee;color:#172033}
+h2{margin-top:28px}
+.grid{display:grid;grid-template-columns:repeat(5,1fr);gap:15px}
+.card{background:white;border-radius:12px;overflow:hidden;cursor:pointer;border:1px solid #e5e8ef}
+.card:hover{transform:translateY(-3px)}
+.card img{width:100%;height:220px;object-fit:cover}
+.card div{padding:12px}
+.card small{color:#687386}
+.rating{color:#16855f;font-weight:bold}
+.events{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.event{padding:25px 15px;border-radius:12px;color:white;background:linear-gradient(135deg,#7149b6,#df5e8a);font-weight:bold}
+.event:nth-child(2){background:linear-gradient(135deg,#237da7,#52c4c5)}
+.event:nth-child(3){background:linear-gradient(135deg,#bd6239,#e6a54d)}
+.event:nth-child(4){background:linear-gradient(135deg,#267b60,#8dbb58)}
+.panel{background:white;padding:20px;border-radius:12px;margin-top:18px}
+.detail{display:flex;gap:25px;background:#172033;color:white;padding:22px;border-radius:14px}
+.detail img{width:180px;height:250px;object-fit:cover;border-radius:10px}
+.detail p{color:#ddd;line-height:1.6}
+.chip{padding:10px 14px;border:1px solid #ddd;border-radius:8px;background:white;margin:4px}
+.chip.active{border-color:#e83d62;color:#e83d62;background:#fff0f4}
+.theatre{padding:18px 0;border-bottom:1px solid #eee;display:flex;justify-content:space-between;gap:15px}
+.theatre p{color:#687386;font-size:13px}
+.show{padding:10px;border:1px solid #8bc9ae;color:#16855f;background:#f4fff9;border-radius:7px;margin:4px}
+.screen{width:75%;margin:30px auto;border-top:5px solid #aab5c5;border-radius:50%;text-align:center;padding-top:12px;color:#8993a4;letter-spacing:4px}
+.seat-area{background:white;padding:20px;border-radius:12px;overflow:auto}
+.seat-row{display:flex;justify-content:center;align-items:center;gap:5px;margin:8px}
+.seat{width:30px;height:28px;border:1px solid #78b99e;background:#f4fff9;color:#16855f;border-radius:6px;font-size:11px}
+.seat.selected{background:#2866d8;color:white;border-color:#2866d8}
+.seat.booked{background:#dfe2e8;color:#999;border-color:#dfe2e8;cursor:not-allowed}
+.seat:focus-visible{outline:3px solid orange}
+.rowname{width:20px;font-weight:bold;color:#687386}
+.aisle{width:20px}
+.legend{display:flex;justify-content:center;gap:18px;flex-wrap:wrap;margin:15px}
+.legend span{font-size:13px}
+.summary{background:white;padding:16px;border-radius:12px;display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:15px;position:sticky;bottom:5px}
+.modal-bg{position:fixed;inset:0;background:#0009;display:flex;align-items:center;justify-content:center;z-index:10;padding:15px}
+.modal{background:white;padding:25px;border-radius:14px;width:min(440px,100%)}
+.modal button{margin:5px}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#172033;color:white;padding:13px 20px;border-radius:8px;z-index:20}
+footer{text-align:center;background:#172033;color:white;padding:25px;margin-top:30px}
+@media(max-width:800px){.grid{grid-template-columns:repeat(3,1fr)}.events{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:550px){
+ header{flex-wrap:wrap;padding:12px}
+ header input{order:3;width:100%}
+ nav{gap:8px}
+ .grid{grid-template-columns:repeat(2,1fr)}
+ .card img{height:175px}
+ .hero{padding:30px 20px}
+ .hero h1{font-size:32px}
+ .detail{gap:12px;padding:12px}
+ .detail img{width:105px;height:155px}
+ .theatre{display:block}
+ .seat-area{padding:8px 2px}
+ .seat-row{gap:3px}
+ .seat{width:clamp(20px,6vw,28px);height:25px;padding:0}
+ .aisle{width:7px}
+ .summary{flex-wrap:wrap}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+ <div class="logo" onclick="home()">SeatWise.</div>
+ <input id="search" placeholder="Search movies..." oninput="searchMovies()">
+ <nav>
+  <button onclick="home()">Home</button>
+  <button onclick="historyPage()">My Bookings</button>
+ </nav>
+</header>
+
+<!-- HOME -->
+<main id="home" class="page">
+ <section class="hero">
+  <h1>Big Screen. Better Seats.</h1>
+  <p>Discover movies, explore theatres and find the best seats together with intelligent seat recommendations.</p>
+  <button class="btn" onclick="document.getElementById('movies').scrollIntoView()">Explore Movies</button>
+ </section>
+
+ <h2 id="movies">Recommended Movies</h2>
+ <div class="grid" id="movieGrid"></div>
+
+ <h2>Explore Events</h2>
+ <div class="events">
+  <div class="event">Comedy Shows</div>
+  <div class="event">Live Theatre</div>
+  <div class="event">Music Concerts</div>
+  <div class="event">Adventure</div>
+ </div>
+</main>
+
+<!-- MOVIE DETAILS -->
+<main id="details" class="page hidden">
+ <button class="btn light" onclick="home()">← Back</button>
+ <section class="detail panel" id="movieDetails"></section>
+
+ <div class="panel">
+  <h3>Select Language</h3>
+  <div id="languages"></div>
+  <h3>Select Format</h3>
+  <div id="formats"></div>
+  <button class="btn" onclick="showPage('shows');renderShows()">Find Showtimes</button>
+ </div>
+</main>
+
+<!-- SHOWTIMES -->
+<main id="shows" class="page hidden">
+ <button class="btn light" onclick="showPage('details')">← Back</button>
+ <h2>Choose Date</h2>
+ <div id="dates"></div>
+
+ <h2>Select Theatre and Showtime</h2>
+ <div class="panel" id="theatres"></div>
+</main>
+
+<!-- SEAT MAP -->
+<main id="seatPage" class="page hidden">
+ <button class="btn light" onclick="showPage('shows')">← Back</button>
+ <h2 id="seatTitle">Choose Your Seats</h2>
+ <p id="seatSubtitle"></p>
+
+ <div class="seat-area">
+  <div class="legend">
+   <span>🟢 Available</span>
+   <span>🔵 Selected</span>
+   <span>⬜ Booked</span>
+  </div>
+  <div class="screen">SCREEN THIS WAY</div>
+  <div style="text-align:center">
+   <button class="chip" onclick="zoom(-1)">− Zoom</button>
+   <button class="chip" onclick="zoom(1)">+ Zoom</button>
+  </div>
+  <div id="seatMap"></div>
+ </div>
+
+ <div class="panel">
+  <button class="btn" onclick="smartFind()">✦ Smart Find Seats</button>
+  <p>Find the best consecutive seats near the centre.</p>
+ </div>
+
+ <div class="summary">
+  <div>
+   <b id="seatCount">0 seats selected</b>
+   <p id="seatNames">Choose your seats</p>
+  </div>
+  <b id="total">₹0</b>
+  <button class="btn" onclick="continueBooking()">Continue →</button>
+ </div>
+</main>
+
+<!-- BOOKING HISTORY -->
+<main id="historyPage" class="page hidden">
+ <button class="btn light" onclick="home()">← Home</button>
+ <h2>My Bookings</h2>
+ <div class="panel" id="historyList"></div>
+</main>
+
+<div id="modal"></div>
+<div id="toast"></div>
+
+<footer>
+ SeatWise | Smart Cinema Booking Engine<br>
+ Hackathon Prototype · Demo bookings only
+</footer>
+
+<script>
+// MOVIE DATA
+const movies=[
+ {id:1,name:"The Last Kingdom",genre:"Action · Adventure",rating:"9.1",language:["Tamil","Telugu","Hindi"],format:["2D","Dolby Atmos"],poster:"https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?w=500",description:"An epic journey of courage, loyalty and destiny."},
+ {id:2,name:"Midnight Stories",genre:"Drama · Mystery",rating:"8.7",language:["Tamil","English"],format:["2D"],poster:"https://images.unsplash.com/photo-1518709268805-4e9042af9f23?w=500",description:"A mysterious night brings unexpected secrets."},
+ {id:3,name:"Beyond the Stars",genre:"Sci-Fi · Thriller",rating:"9.3",language:["English","Hindi"],format:["2D","Dolby Atmos"],poster:"https://images.unsplash.com/photo-1446776811953-b23d57bd21aa?w=500",description:"A breathtaking journey across the unknown."},
+ {id:4,name:"The Great Escape",genre:"Comedy · Family",rating:"8.4",language:["Tamil","Malayalam"],format:["2D"],poster:"https://images.unsplash.com/photo-1478720568477-152d9b164e26?w=500",description:"One plan, many surprises and a hilarious adventure."},
+ {id:5,name:"Wild Horizons",genre:"Adventure · Drama",rating:"8.9",language:["Hindi","English"],format:["2D","Dolby Atmos"],poster:"https://images.unsplash.com/photo-1470770841072-f978cf4d019e?w=500",description:"Explore the extraordinary beauty of the world."}
+];
+
+const theatres=[
+ {name:"PVR Grand Mall",area:"Velachery",shows:[["10:30 AM",240],["1:45 PM",330],["6:15 PM",330],["9:40 PM",540]]},
+ {name:"INOX City Centre",area:"Mylapore",shows:[["11:15 AM",240],["3:00 PM",330],["7:20 PM",540]]},
+ {name:"Cinepolis Marina",area:"Royapettah",shows:[["12:00 PM",240],["4:30 PM",330],["8:45 PM",330]]}
+];
+
+let currentMovie,language,format,dateIndex=0;
+let currentShow,ticketCount=2,selected=[],seats=[],zoomLevel=1;
+
+const $=id=>document.getElementById(id);
+const money=n=>"₹"+n.toLocaleString("en-IN");
+
+function showPage(id){
+ ["home","details","shows","seatPage","historyPage"].forEach(p=>$(p).classList.add("hidden"));
+ $(id).classList.remove("hidden");
+ window.scrollTo(0,0);
+}
+
+function home(){showPage("home")}
+
+// DISPLAY MOVIES
+function renderMovies(list=movies){
+ $("movieGrid").innerHTML=list.map(m=>`
+ <div class="card" tabindex="0" onclick="openMovie(${m.id})"
+ onkeydown="if(event.key==='Enter')openMovie(${m.id})">
+  <img src="${m.poster}" alt="${m.name}">
+  <div>
+   <b>${m.name}</b><br>
+   <small>${m.genre}</small>
+   <p class="rating">★ ${m.rating}/10</p>
+  </div>
+ </div>
+ `).join("");
+}
+
+function searchMovies(){
+ const q=$("search").value.toLowerCase();
+ renderMovies(movies.filter(m=>(m.name+" "+m.genre).toLowerCase().includes(q)));
+ showPage("home");
+}
+
+// MOVIE DETAILS
+function openMovie(id){
+ currentMovie=movies.find(m=>m.id===id);
+ language=currentMovie.language[0];
+ format=currentMovie.format[0];
+
+ $("movieDetails").innerHTML=`
+ <img src="${currentMovie.poster}" alt="${currentMovie.name}">
+ <div>
+  <h1>${currentMovie.name}</h1>
+  <p>★ ${currentMovie.rating}/10</p>
+  <p>${currentMovie.genre}</p>
+  <p>${currentMovie.description}</p>
+ </div>`;
+
+ renderOptions();
+ showPage("details");
+}
+
+function renderOptions(){
+ $("languages").innerHTML=currentMovie.language.map(x=>
+ `<button class="chip ${x===language?'active':''}" onclick="language='${x}';renderOptions()">${x}</button>`
+ ).join("");
+
+ $("formats").innerHTML=currentMovie.format.map(x=>
+ `<button class="chip ${x===format?'active':''}" onclick="format='${x}';renderOptions()">${x}</button>`
+ ).join("");
+}
+
+// DATE AND THEATRE SELECTION
+function renderShows(){
+ let now=new Date();
+
+ $("dates").innerHTML=Array.from({length:7},(_,i)=>{
+  let d=new Date(now);
+  d.setDate(now.getDate()+i);
+  return `<button class="chip ${dateIndex===i?'active':''}" onclick="dateIndex=${i};renderShows()">
+   ${d.toLocaleDateString("en-IN",{weekday:"short"})}
+   ${d.getDate()} ${d.toLocaleDateString("en-IN",{month:"short"})}
+  </button>`;
+ }).join("");
+
+ $("theatres").innerHTML=theatres.map((t,i)=>`
+ <div class="theatre">
+  <div>
+   <b>${t.name}</b>
+   <p>${t.area} · Available shows</p>
+  </div>
+  <div>${t.shows.map(s=>`
+   <button class="show" onclick="chooseShow(${i},'${s[0]}',${s[1]})">
+    ${s[0]}<br>${money(s[1])}
+   </button>`).join("")}
+  </div>
+ </div>
+ `).join("");
+}
+
+function chooseShow(i,time,price){
+ currentShow={
+  theatre:theatres[i].name,
+  time,price,
+  date:new Date(Date.now()+dateIndex*86400000).toLocaleDateString("en-IN")
+ };
+
+ ticketCount=2;
+
+ $("modal").innerHTML=`
+ <div class="modal-bg">
+  <div class="modal">
+   <h2>How many tickets?</h2>
+   <div id="ticketOptions">
+   ${Array.from({length:10},(_,i)=>`
+    <button class="chip ${i+1===2?'active':''}" onclick="ticketCount=${i+1};updateTicketButtons()">${i+1}</button>
+   `).join("")}
+   </div>
+   <button class="btn" onclick="startSeats()">Continue</button>
+   <button class="btn light" onclick="closeModal()">Cancel</button>
+  </div>
+ </div>`;
+}
+
+function updateTicketButtons(){
+ [...$("ticketOptions").children].forEach((b,i)=>{
+  b.classList.toggle("active",i+1===ticketCount);
+ });
+}
+
+function closeModal(){$("modal").innerHTML=""}
+
+// SEAT GENERATION
+function startSeats(){
+ closeModal();
+ selected=[];
+ buildSeats();
+
+ $("seatTitle").textContent=currentMovie.name;
+ $("seatSubtitle").textContent=
+ `${currentShow.theatre} · ${currentShow.date} · ${currentShow.time} · ${ticketCount} tickets`;
+
+ renderSeats();
+ updateSummary();
+ showPage("seatPage");
+}
+
+function buildSeats(){
+ seats=[];
+ const rows=["A","B","C","D","E","F","G","H"];
+
+ rows.forEach((row,ri)=>{
+  let arr=[];
+  for(let n=1;n<=12;n++){
+   let booked=((ri*7+n*3)%13===0);
+   arr.push({
+    id:row+n,
+    number:n,
+    row,
+    price:ri<2?540:ri<5?330:240,
+    status:booked?"booked":"available"
+   });
+  }
+  seats.push(arr);
+ });
+}
+
+function renderSeats(){
+ let html="";
+
+ seats.forEach(row=>{
+  html+=`<div class="seat-row">
+  <span class="rowname">${row[0].row}</span>`;
+
+  row.forEach((s,i)=>{
+   if(i===6)html+='<span class="aisle"></span>';
+
+   html+=`
+   <button class="seat
+   ${s.status==="booked"?"booked":""}
+   ${selected.includes(s.id)?"selected":""}"
+   ${s.status==="booked"?"disabled":""}
+   aria-label="Seat ${s.id}, ${s.status}"
+   aria-pressed="${selected.includes(s.id)}"
+   onclick="toggleSeat('${s.id}')">${s.number}</button>`;
+  });
+
+  html+="</div>";
+ });
+
+ $("seatMap").innerHTML=html;
+ $("seatMap").style.transform=`scale(${zoomLevel})`;
+ $("seatMap").style.transformOrigin="top center";
+}
+
+function toggleSeat(id){
+ let s=seats.flat().find(x=>x.id===id);
+ if(!s||s.status==="booked")return;
+
+ if(selected.includes(id)){
+  selected=selected.filter(x=>x!==id);
+ }else{
+  if(selected.length>=ticketCount){
+   notify("You have selected the maximum number of tickets.");
+   return;
+  }
+  selected.push(id);
+ }
+
+ renderSeats();
+ updateSummary();
+}
+
+function updateSummary(){
+ let chosen=selected.map(id=>seats.flat().find(s=>s.id===id));
+ let total=chosen.reduce((sum,s)=>sum+s.price,0);
+
+ $("seatCount").textContent=`${selected.length}/${ticketCount} seats selected`;
+ $("seatNames").textContent=selected.join(", ")||"Choose seats";
+ $("total").textContent=money(total);
+}
+
+// SMART SEAT ALLOCATION
+function smartFind(){
+ let best=null;
+ let bestScore=Infinity;
+
+ for(let row of seats){
+  for(let i=0;i<=row.length-ticketCount;i++){
+   let group=row.slice(i,i+ticketCount);
+
+   if(!group.every(s=>s.status==="available"))continue;
+
+   let center=(i+i+ticketCount-1)/2;
+   let ideal=(row.length-1)/2;
+
+   let score=Math.abs(center-ideal);
+
+   if(score<bestScore){
+    bestScore=score;
+    best=group;
+   }
+  }
+ }
+
+ if(!best){
+  notify("No consecutive seats available. Try fewer tickets.");
+  return;
+ }
+
+ selected=best.map(s=>s.id);
+ renderSeats();
+ updateSummary();
+ notify("Best consecutive seats found!");
+}
+
+// ZOOM
+function zoom(change){
+ zoomLevel=Math.max(.75,Math.min(1.4,zoomLevel+change*.1));
+ renderSeats();
+}
+
+// BOOKING
+function continueBooking(){
+ if(selected.length!==ticketCount){
+  notify(`Please select exactly ${ticketCount} seats.`);
+  return;
+ }
+
+ let chosen=selected.map(id=>seats.flat().find(s=>s.id===id));
+ let total=chosen.reduce((a,s)=>a+s.price,0);
+
+ $("modal").innerHTML=`
+ <div class="modal-bg">
+  <div class="modal">
+   <h2>Confirm Booking</h2>
+   <p>${currentMovie.name}</p>
+   <p>${currentShow.theatre}</p>
+   <p>${currentShow.date} · ${currentShow.time}</p>
+   <p>Seats: ${selected.join(", ")}</p>
+   <h2>${money(total)}</h2>
+   <p>Demo booking. No real payment will be processed.</p>
+   <button class="btn" onclick="confirmBooking()">Confirm</button>
+   <button class="btn light" onclick="closeModal()">Cancel</button>
+  </div>
+ </div>`;
+}
+
+function confirmBooking(){
+ let chosen=selected.map(id=>seats.flat().find(s=>s.id===id));
+
+ if(chosen.some(s=>!s||s.status!=="available")){
+  closeModal();
+  notify("Booking conflict. Please choose other seats.");
+  return;
+ }
+
+ chosen.forEach(s=>s.status="booked");
+
+ let booking={
+  id:"SW"+Date.now(),
+  movie:currentMovie.name,
+  theatre:currentShow.theatre,
+  date:currentShow.date,
+  time:currentShow.time,
+  seats:[...selected],
+  total:chosen.reduce((a,s)=>a+s.price,0)
+ };
+
+ let bookings=JSON.parse(localStorage.getItem("seatwiseBookings")||"[]");
+ bookings.unshift(booking);
+ localStorage.setItem("seatwiseBookings",JSON.stringify(bookings));
+
+ closeModal();
+
+ $("modal").innerHTML=`
+ <div class="modal-bg">
+  <div class="modal">
+   <h1>🎉 Booking Confirmed!</h1>
+   <p>Booking ID: ${booking.id}</p>
+   <p>${booking.movie}</p>
+   <p>Seats: ${booking.seats.join(", ")}</p>
+   <h2>${money(booking.total)}</h2>
+   <button class="btn" onclick="closeModal();home()">Home</button>
+   <button class="btn light" onclick="closeModal();historyPage()">My Bookings</button>
+  </div>
+ </div>`;
+}
+
+// BOOKING HISTORY
+function historyPage(){
+ let bookings=JSON.parse(localStorage.getItem("seatwiseBookings")||"[]");
+
+ $("historyList").innerHTML=bookings.length?bookings.map(b=>`
+ <div class="panel">
+  <h3>${b.movie}</h3>
+  <p>${b.theatre} · ${b.date} · ${b.time}</p>
+  <p>Seats: ${b.seats.join(", ")}</p>
+  <b>${money(b.total)}</b>
+  <p>Booking ID: ${b.id}</p>
+ </div>
+ `).join(""):"<p>No bookings yet.</p>";
+
+ showPage("historyPage");
+}
+
+function notify(message){
+ $("toast").innerHTML=`<div class="toast" role="status">${message}</div>`;
+ setTimeout(()=>$("toast").innerHTML="",2500);
+}
+
+renderMovies();
+</script>
+</body>
+</html>
